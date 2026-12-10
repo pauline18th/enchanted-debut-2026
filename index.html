@@ -8,13 +8,13 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Pauline's Debut | December 19, 2026">
 <meta property="og:description" content="A fairytale evening. You are enchantingly invited to Pauline's debut.">
-<meta property="og:url" content="https://pauline18th.github.io/enchanted-debut-2026/">
-<meta property="og:image" content="https://pauline18th.github.io/enchanted-debut-2026/images/preview.jpg">
+<meta property="og:url" content="https://you-are-invited.pages.dev/">
+<meta property="og:image" content="https://you-are-invited.pages.dev/images/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A little fairy with a glowing wand among flowers, inviting you to Pauline's debut">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://pauline18th.github.io/enchanted-debut-2026/images/preview.jpg">
+<meta name="twitter:image" content="https://you-are-invited.pages.dev/images/preview.jpg">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Ccircle r='50' fill='%2347573f'/%3E%3Cg fill='%23d9a0a4'%3E%3Cellipse cy='-24' rx='12' ry='22'/%3E%3Cellipse cy='-24' rx='12' ry='22' transform='rotate(45)'/%3E%3Cellipse cy='-24' rx='12' ry='22' transform='rotate(90)'/%3E%3Cellipse cy='-24' rx='12' ry='22' transform='rotate(135)'/%3E%3Cellipse cy='-24' rx='12' ry='22' transform='rotate(180)'/%3E%3Cellipse cy='-24' rx='12' ry='22' transform='rotate(225)'/%3E%3Cellipse cy='-24' rx='12' ry='22' transform='rotate(270)'/%3E%3Cellipse cy='-24' rx='12' ry='22' transform='rotate(315)'/%3E%3C/g%3E%3Ccircle r='11' fill='%23f6dfae'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Cinzel:wght@400;500&family=Caveat:wght@500&display=swap" rel="stylesheet">
@@ -489,16 +489,24 @@ document.querySelectorAll('[data-list]').forEach(ol=>{
   });
 })();
 
-/* ===== Music: Canon in D (simple arrangement, synthesized in the browser) ===== */
+/* ===== Music: Clair de Lune (simplified, synthesized in the browser) ===== */
 (function(){
   const btn=document.getElementById('music');if(!btn)return;
   const AC=window.AudioContext||window.webkitAudioContext;
   if(!AC){btn.style.display='none';return;}
-  const HALF=2.3;
-  const bass=[50,45,47,42,43,38,43,45];
-  const chords=[[62,66,69,74],[61,64,69,73],[62,66,71,74],[61,66,69,73],[62,67,71,74],[62,66,69,74],[62,67,71,74],[61,64,69,73]];
-  const mel=[78,76,74,73,71,69,71,73];
-  const plan=[['b','p'],['b','p','m'],['b','p','q'],['b','p','q','m'],['b','p','e'],['b','p','e','m'],['b','p','q']];
+  const E=.56,BAR=9*E;
+  /* Clair de Lune (Debussy, public domain): a simplified 9/8 arrangement in Db major */
+  const bars=[
+    {t:[49,56,61,65],m:[[0,68,3],[3,73,3],[6,77,3]]},
+    {t:[49,56,61,65],m:[[0,75,3],[3,73,3],[6,70,3]]},
+    {t:[54,61,66,70],m:[[0,73,3],[3,70,3],[6,66,3]]},
+    {t:[56,60,63,66],m:[[0,72,3],[3,68,3],[6,66,3]]},
+    {t:[49,56,61,65],m:[[0,68,3],[3,73,3],[6,77,3]]},
+    {t:[58,65,70,73],m:[[0,77,3],[3,75,3],[6,73,3]]},
+    {t:[54,61,66,70],m:[[0,70,3],[3,73,3],[6,75,3]]},
+    {t:[56,60,63,68],m:[[0,72,3],[3,70,3],[6,68,3]]}
+  ];
+  const arp=[0,1,2,3,2,1,2,3,2];
   let ac,master,nextT=0,cyc=0,started=false,on=false;
   const hz=m=>440*Math.pow(2,(m-69)/12);
   function build(){
@@ -525,17 +533,15 @@ document.querySelectorAll('[data-list]').forEach(ol=>{
     o.start(t);o2.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05);
   }
   function cycle(t0,n){
-    const L=plan[n%plan.length];
-    for(let i=0;i<8;i++){
-      const t=t0+i*HALF,ch=chords[i];
-      if(L.includes('b'))tone(bass[i],t,HALF*1.9,.22,'b');
-      if(L.includes('p'))[0,1,2].forEach(k=>tone(ch[k]-12,t,HALF*1.9,.05,'pad'));
-      if(L.includes('m'))tone(mel[i],t,HALF*1.7,.16,'m');
-      if(L.includes('q'))[1,3].forEach((k,j)=>tone(ch[k],t+j*HALF/2,HALF*.9,.09,'q'));
-      if(L.includes('e'))[0,2,1,3].forEach((k,j)=>tone(ch[k],t+j*HALF/4,HALF*.6,.075,'e'));
-    }
+    const hi=n%2===1;
+    bars.forEach((B,i)=>{
+      const t=t0+i*BAR;
+      tone(B.t[0]-12,t,BAR*1.05,.16,'pad');
+      arp.forEach((k,j)=>tone(B.t[k],t+j*E,E*2.4,.07,'q'));
+      B.m.forEach(([st,note,len])=>{tone(note,t+st*E,len*E*1.25,.15,'m');if(hi)tone(note-12,t+st*E,len*E*1.1,.04,'pad');});
+    });
   }
-  function pump(){while(nextT<ac.currentTime+6){cycle(nextT,cyc++);nextT+=8*HALF;}}
+  function pump(){while(nextT<ac.currentTime+8){cycle(nextT,cyc++);nextT+=8*BAR;}}
   function ui(){btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',on?'true':'false');btn.querySelector('span').textContent=on?'Pause music':'Play music';}
   async function play(){
     started=true;on=true;
